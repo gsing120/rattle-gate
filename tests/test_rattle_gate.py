@@ -30,6 +30,15 @@ class TestClassify(unittest.TestCase):
         self.assertIn("upload", classify("api/file_upload.py", config))
         self.assertIn("webhook", classify("hooks/stripe_webhook.py", config))
         self.assertIn("sql", classify("db/migrations/001.sql", config))
+        self.assertIn("ci", classify(".github/workflows/deploy.yml", config))
+
+    def test_github_actions_workflow_changes(self):
+        config = Config()
+        self.assertIn("ci", classify(".github/workflows/ci.yml", config))
+        self.assertIn("ci", classify(".github/workflows/release.yaml", config))
+        self.assertEqual(classify("docs/actions.md", config), [])
+        self.assertFalse(evaluate([".github/workflows/deploy.yml"], config).passed)
+        self.assertTrue(evaluate([".github/workflows/deploy.yml", "PROOF.md"], config).passed)
 
     def test_author_is_not_auth(self):
         self.assertEqual(classify("src/author_bio.py", Config()), [])

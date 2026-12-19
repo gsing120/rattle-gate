@@ -34,6 +34,7 @@ DEFAULT_SENSITIVE = {
     "upload": ["upload", "attachment", "multipart"],
     "webhook": ["webhook"],
     "sql": ["sql", "migration", "schema"],
+    "ci": ["workflow"],
 }
 
 # Tokens that look sensitive by prefix but are not.
