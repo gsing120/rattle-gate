@@ -34,10 +34,28 @@ DEFAULT_SENSITIVE = {
     "upload": ["upload", "attachment", "multipart"],
     "webhook": ["webhook"],
     "sql": ["sql", "migration", "schema"],
+    "iac": [
+        ".tf",
+        ".tofu",
+        ".tfvars",
+        ".tfstate",
+        ".hcl",
+        "terraform",
+        "terragrunt",
+        "opentofu",
+        "tfstate",
+        "tfvars",
+        "cloudformation",
+        "pulumi",
+        "ansible",
+        "kustomize",
+        "kustomization",
+        "helm",
+    ],
 }
 
 # Tokens that look sensitive by prefix but are not.
-TOKEN_EXCLUSIONS = {"author", "authors", "authority", "tokenizer", "roleplay"}
+TOKEN_EXCLUSIONS = {"author", "authors", "authority", "tokenizer", "roleplay", "helmet", "helmets"}
 
 # Default evidence patterns, matched as globs against the whole path
 # and against the basename.
@@ -116,11 +134,16 @@ def _tokens(path: str) -> list:
 def classify(path: str, config: Config) -> list:
     """Return the sensitive categories a path belongs to (possibly empty)."""
     tokens = [t for t in _tokens(path) if t not in TOKEN_EXCLUSIONS]
+    lower_path = path.lower()
     categories = []
     for category, keywords in config.sensitive.items():
         for keyword in keywords:
             kw = keyword.lower()
-            if any(t == kw or t.startswith(kw) for t in tokens):
+            if kw.startswith("."):
+                if lower_path.endswith(kw):
+                    categories.append(category)
+                    break
+            elif any(t == kw or t.startswith(kw) for t in tokens):
                 categories.append(category)
                 break
     return categories

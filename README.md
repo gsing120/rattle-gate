@@ -12,9 +12,9 @@ rattle-gate is the gate you can adopt before your codebase can prove
 anything. Not affiliated with Anthropic.
 
 Sensitive by default: `auth`, `payment`, `billing`, `crypto`, `token`,
-`session`, `permission`, `parser`, `upload`, `webhook`, `sql`, and
+`session`, `permission`, `parser`, `upload`, `webhook`, `sql`, `iac`, and
 their close relatives (`login`, `password`, `jwt`, `rbac`, `checkout`,
-`deserialize`, `migration`, ...).
+`deserialize`, `migration`, `.tf`, `.tfvars`, `terraform`, `helm`, `ansible`, ...).
 
 Evidence that satisfies the gate, changed in the same PR:
 
