@@ -14,7 +14,7 @@ anything. Not affiliated with Anthropic.
 Sensitive by default: `auth`, `payment`, `billing`, `crypto`, `token`,
 `session`, `permission`, `parser`, `upload`, `webhook`, `sql`, `ci`, and
 their close relatives (`login`, `password`, `jwt`, `rbac`, `checkout`,
-`deserialize`, `migration`, `workflow`, ...).
+`deserialize`, `migration`, `.github/workflows/`, ...).
 
 Evidence that satisfies the gate, changed in the same PR:
 

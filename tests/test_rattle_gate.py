@@ -37,6 +37,10 @@ class TestClassify(unittest.TestCase):
         self.assertIn("ci", classify(".github/workflows/ci.yml", config))
         self.assertIn("ci", classify(".github/workflows/release.yaml", config))
         self.assertEqual(classify("docs/actions.md", config), [])
+        self.assertEqual(classify("src/workflow_engine.py", config), [])
+        self.assertEqual(classify("docs/workflow.md", config), [])
+        self.assertFalse(is_evidence(".github/workflows/test_ci.yml", config))
+        self.assertFalse(evaluate([".github/workflows/test_ci.yml"], config).passed)
         self.assertFalse(evaluate([".github/workflows/deploy.yml"], config).passed)
         self.assertTrue(evaluate([".github/workflows/deploy.yml", "PROOF.md"], config).passed)
 

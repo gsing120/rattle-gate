@@ -34,7 +34,7 @@ DEFAULT_SENSITIVE = {
     "upload": ["upload", "attachment", "multipart"],
     "webhook": ["webhook"],
     "sql": ["sql", "migration", "schema"],
-    "ci": ["workflow"],
+    "ci": [".github/workflows/"],
 }
 
 # Tokens that look sensitive by prefix but are not.
@@ -121,13 +121,19 @@ def classify(path: str, config: Config) -> list:
     for category, keywords in config.sensitive.items():
         for keyword in keywords:
             kw = keyword.lower()
-            if any(t == kw or t.startswith(kw) for t in tokens):
+            if "/" in kw:
+                if kw in path.lower():
+                    categories.append(category)
+                    break
+            elif any(t == kw or t.startswith(kw) for t in tokens):
                 categories.append(category)
                 break
     return categories
 
 
 def is_evidence(path: str, config: Config) -> bool:
+    if ".github/workflows/" in path.lower():
+        return False
     basename = path.rsplit("/", 1)[-1]
     for pattern in config.evidence_patterns:
         if fnmatch.fnmatch(path, pattern) or fnmatch.fnmatch(basename, pattern):
