@@ -1,0 +1,42 @@
+name: rattle-gate
+description: >-
+  Fail a PR that touches security-sensitive code (auth, payments, parsers,
+  crypto, permissions) without evidence: tests, specs, proofs, contracts,
+  or a PROOF.md note.
+author: Gurvir Singh
+branding:
+  icon: shield
+  color: purple
+inputs:
+  base-ref:
+    description: >-
+      Base ref to diff against. Defaults to the PR base branch.
+      Check out with fetch-depth: 0 so the ref exists.
+    required: false
+    default: ""
+  config:
+    description: Path to a rattle-gate.toml config file.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Run rattle-gate
+      shell: bash
+      env:
+        INPUT_BASE_REF: ${{ inputs.base-ref }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        PR_BASE_REF: ${{ github.base_ref }}
+      run: |
+        BASE="$INPUT_BASE_REF"
+        if [ -z "$BASE" ] && [ -n "$PR_BASE_REF" ]; then
+          BASE="origin/$PR_BASE_REF"
+        fi
+        ARGS=()
+        if [ -n "$BASE" ]; then
+          ARGS+=(--base "$BASE")
+        fi
+        if [ -n "$INPUT_CONFIG" ]; then
+          ARGS+=(--config "$INPUT_CONFIG")
+        fi
+        PYTHONPATH="$GITHUB_ACTION_PATH" python3 -m rattle_gate "${ARGS[@]}"

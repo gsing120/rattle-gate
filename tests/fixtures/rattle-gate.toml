@@ -1,0 +1,5 @@
+# Fixture config: only webhooks are sensitive here.
+sensitive_patterns = webhook
+evidence_patterns = proofs/*, PROOF.md
+ignore_patterns = docs/*
+min_evidence = 1
