@@ -36,6 +36,7 @@ class TestClassify(unittest.TestCase):
         config = Config()
         sensitive_paths = [
             "infra/main.tf",
+            "infra/main.tf.json",
             "infra/envs/prod/backend.tf",
             "infra/prod.tfvars",
             "infra/prod.tfvars.json",
@@ -43,10 +44,16 @@ class TestClassify(unittest.TestCase):
             "infra/terraform.tfstate.backup",
             "infra/terragrunt.hcl",
             "deploy/opentofu/network.tofu",
+            "infra/network.tofu.json",
+            "iac/deploy.py",
             "deploy/cloudformation/iam-stack.yaml",
             "infra/pulumi/index.ts",
             "ops/ansible/playbooks/site.yml",
+            "playbooks/site.yml",
             "deploy/helm/charts/api/values.yaml",
+            "charts/api/values.yaml",
+            "charts/api/Chart.yaml",
+            "deploy/helmfile.yaml",
             "k8s/overlays/prod/kustomization.yaml",
         ]
         for path in sensitive_paths:
@@ -56,11 +63,17 @@ class TestClassify(unittest.TestCase):
             "src/ui/table_tfoot.tsx",
             "src/security/helmet_config.ts",
             "assets/icons/helmet.svg",
+            "src/math/Helmholtz.py",
+            "src/nav/helmsman.ts",
             "src/ml/tfidf.py",
             "src/components/button.tsx",
         ]
         for path in innocent_paths:
             self.assertEqual(classify(path, config), [], path)
+
+        # Custom config explicitly targeting "helmet" is not blocked by exclusions.
+        custom = parse_config_text("sensitive_patterns = security:helmet\n")
+        self.assertEqual(classify("src/security/helmet_config.ts", custom), ["security"])
 
         self.assertFalse(evaluate(["infra/prod/vpc.tf"], config).passed)
         self.assertTrue(evaluate(["infra/prod/vpc.tf", "tests/test_vpc.py"], config).passed)

@@ -36,10 +36,17 @@ DEFAULT_SENSITIVE = {
     "sql": ["sql", "migration", "schema"],
     "iac": [
         ".tf",
+        ".tf.json",
         ".tofu",
+        ".tofu.json",
         ".tfvars",
         ".tfstate",
         ".hcl",
+        "charts/",
+        "playbooks/",
+        "chart.yaml",
+        "chart.yml",
+        "iac",
         "terraform",
         "terragrunt",
         "opentofu",
@@ -51,11 +58,16 @@ DEFAULT_SENSITIVE = {
         "kustomize",
         "kustomization",
         "helm",
+        "helmfile",
     ],
 }
 
+# Keywords that must match an exact token rather than a prefix, avoiding
+# false positives like "helmet", "Helmholtz", or "helmsman" for "helm".
+EXACT_MATCH_KEYWORDS = {"helm", "iac"}
+
 # Tokens that look sensitive by prefix but are not.
-TOKEN_EXCLUSIONS = {"author", "authors", "authority", "tokenizer", "roleplay", "helmet", "helmets"}
+TOKEN_EXCLUSIONS = {"author", "authors", "authority", "tokenizer", "roleplay"}
 
 # Default evidence patterns, matched as globs against the whole path
 # and against the basename.
@@ -134,13 +146,26 @@ def _tokens(path: str) -> list:
 def classify(path: str, config: Config) -> list:
     """Return the sensitive categories a path belongs to (possibly empty)."""
     tokens = [t for t in _tokens(path) if t not in TOKEN_EXCLUSIONS]
-    lower_path = path.lower()
+    lower_path = path.lower().replace("\\", "/")
+    basename = lower_path.rsplit("/", 1)[-1]
     categories = []
     for category, keywords in config.sensitive.items():
         for keyword in keywords:
             kw = keyword.lower()
             if kw.startswith("."):
                 if lower_path.endswith(kw):
+                    categories.append(category)
+                    break
+            elif "/" in kw:
+                if ("/" + kw) in ("/" + lower_path):
+                    categories.append(category)
+                    break
+            elif "." in kw:
+                if basename == kw:
+                    categories.append(category)
+                    break
+            elif kw in EXACT_MATCH_KEYWORDS:
+                if kw in tokens:
                     categories.append(category)
                     break
             elif any(t == kw or t.startswith(kw) for t in tokens):
